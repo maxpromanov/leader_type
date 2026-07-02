@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Decision Room</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  --ink:    #0E0E0C;
+  --cream:  #F5F0E8;
+  --paper:  #FDFAF4;
+  --gold:   #C9A84C;
+  --gold2:  #E8C96A;
+  --rule:   #2A2A26;
+  --muted:  #6B6760;
+  --dim:    #B0AA9E;
+  --red:    #8B2020;
+  --teal:   #1A5C5C;
+  --violet: #3D2B6B;
+  --amber:  #7A4A00;
+  --w: min(780px, 100%);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── MASTHEAD ── */
+.masthead {
+  border-bottom: 3px solid var(--ink);
+  padding: 18px 24px 14px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--paper);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.masthead-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+}
+.masthead-title span { color: var(--gold); }
+.progress-track {
+  flex: 1;
+  max-width: 200px;
+  height: 3px;
+  background: var(--dim);
+  position: relative;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--gold);
+  transition: width .4s ease;
+}
+.masthead-right {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ── SCREENS ── */
+.screen { display: none; }
+.screen.active { display: block; }
+#intro.active, #result.active { display: flex; flex-direction: column; align-items: center; }
+
+/* ── INTRO ── */
+#intro {
+  min-height: calc(100vh - 60px);
+  justify-content: center;
+  padding: 60px 24px;
+  text-align: center;
+}
+.intro-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+.intro-h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(38px, 7vw, 72px);
+  font-weight: 900;
+  line-height: 1.05;
+  max-width: 700px;
+  margin-bottom: 20px;
+}
+.intro-sub {
+  font-size: 17px;
+  color: var(--muted);
+  max-width: 500px;
+  line-height: 1.65;
+  margin-bottom: 40px;
+}
+.dimension-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  max-width: 500px;
+  width: 100%;
+  margin-bottom: 44px;
+}
+.dim-card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 14px 16px;
+  text-align: left;
+}
+.dim-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.dim-name { font-weight: 600; font-size: 13px; }
+.dim-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* ── QUIZ ── */
+#quiz { padding: 0 24px 80px; max-width: var(--w); margin: 0 auto; }
+
+.q-header {
+  padding: 32px 0 20px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 28px;
+}
+.q-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.q-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--gold);
+  letter-spacing: 2px;
+}
+.q-theme {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  padding: 3px 8px;
+  border: 1px solid var(--rule);
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.q-text {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: 700;
+  line-height: 1.3;
+  max-width: 640px;
+}
+.q-context {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
+  font-style: italic;
+  max-width: 580px;
+}
+
+/* ── OPTION CARDS ── */
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+@media (max-width: 560px) { .options-grid { grid-template-columns: 1fr; } }
+
+.opt-card {
+  background: var(--paper);
+  border: 1.5px solid var(--rule);
+  border-radius: 2px;
+  padding: 18px 20px;
+  cursor: pointer;
+  transition: border-color .12s, background .12s;
+  text-align: left;
+  font-family: 'Inter', sans-serif;
+  position: relative;
+  overflow: hidden;
+}
+.opt-card:hover:not(:disabled) {
+  border-color: var(--gold);
+  background: #FFFCF3;
+}
+.opt-card:disabled { cursor: default; }
+.opt-letter {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 6px;
+  letter-spacing: 1px;
+}
+.opt-text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+/* ── FLIP CARD ── */
+.flip-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+@media (max-width: 560px) { .flip-grid { grid-template-columns: 1fr; } }
+
+.flip-wrap {
+  height: 280px;
+  perspective: 1000px;
+  cursor: default;
+}
+.flip-inner {
+  width: 100%; height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform .55s cubic-bezier(.4,0,.2,1);
+}
+.flip-wrap.revealed .flip-inner { transform: rotateY(180deg); }
+
+.flip-front, .flip-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: 1.5px solid var(--rule);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.flip-front {
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px;
+}
+.flip-front .opt-letter { margin-bottom: 8px; }
+.flip-front .opt-text { font-size: 14px; line-height: 1.5; }
+
+/* chosen highlight */
+.flip-wrap.chosen .flip-front { border-color: var(--gold); background: #FFFCF3; }
+.flip-wrap.unchosen .flip-front { opacity: .55; }
+
+.flip-back {
+  background: var(--ink);
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+}
+.flip-img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  filter: grayscale(30%);
+}
+.flip-img-placeholder {
+  width: 100%;
+  height: 140px;
+  background: var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+}
+.flip-info {
+  flex: 1;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.flip-person {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gold2);
+  line-height: 1.2;
+}
+.flip-company {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+.flip-story {
+  font-size: 12px;
+  color: #C8C2B6;
+  line-height: 1.5;
+  margin-top: 6px;
+}
+.flip-outcome-tag {
+  display: inline-block;
+  margin-top: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.tag-win  { background: #1A3A1A; color: #7FD47F; }
+.tag-loss { background: #3A1A1A; color: #D47F7F; }
+.tag-mixed { background: #3A3010; color: #D4C07F; }
+
+.reveal-hint {
+  font-size: 12px;
+  color: var(--dim);
+  text-align: center;
+  margin-bottom: 8px;
+  font-style: italic;
+}
+
+/* next btn */
+.next-btn {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  background: var(--ink);
+  color: var(--gold);
+  border: none;
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: background .15s;
+}
+.next-btn:hover { background: var(--rule); }
+.next-btn.hidden { display: none; }
+
+/* ── RESULT ── */
+#result {
+  min-height: calc(100vh - 60px);
+  padding: 60px 24px;
+  text-align: center;
+}
+.result-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+.result-archetype {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(32px, 6vw, 56px);
+  font-weight: 900;
+  line-height: 1.1;
+  max-width: 600px;
+  margin-bottom: 8px;
+}
+.result-tagline {
+  font-size: 16px;
+  color: var(--muted);
+  max-width: 460px;
+  margin-bottom: 32px;
+  line-height: 1.6;
+}
+
+.dim-bars {
+  width: 100%;
+  max-width: 480px;
+  margin-bottom: 36px;
+}
+.dim-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.dim-bar-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+  width: 80px;
+  text-align: right;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.dim-bar-track {
+  flex: 1;
+  height: 6px;
+  background: #D8D2C6;
+  border-radius: 1px;
+  overflow: hidden;
+}
+.dim-bar-fill {
+  height: 100%;
+  border-radius: 1px;
+  transition: width 1.2s cubic-bezier(.4,0,.2,1);
+}
+.dim-bar-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  width: 28px;
+  color: var(--ink);
+}
+
+.leaders-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+.leaders-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  max-width: 560px;
+  margin-bottom: 36px;
+}
+.leader-chip {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.leader-chip-emoji { font-size: 22px; }
+.leader-chip-name { font-weight: 600; }
+.leader-chip-co { font-size: 11px; color: var(--muted); }
+
+.profile-desc {
+  max-width: 520px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin-bottom: 36px;
+  text-align: left;
+  border-left: 3px solid var(--gold);
+  padding-left: 18px;
+}
+
+.restart-btn {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 12px 28px;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: all .15s;
+}
+.restart-btn:hover { background: var(--ink); color: var(--cream); }
+
+/* ── INTRO BTN ── */
+.start-btn {
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 14px 36px;
+  background: var(--ink);
+  color: var(--gold);
+  border: none;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: opacity .15s;
+}
+.start-btn:hover { opacity: .85; }
+
+/* dimension colors */
+.c-vision  { background: #7A4A00; }
+.c-exec    { background: #1A4A4A; }
+.c-people  { background: #3D2B6B; }
+.c-risk    { background: #6B2020; }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-title">The <span>Decision</span> Room</div>
+  <div class="progress-track"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+  <div class="masthead-right" id="progLabel">0 / 20</div>
+</header>
+
+<!-- INTRO -->
+<section id="intro" class="screen active">
+  <div class="intro-eyebrow">IFY Business Studies · Leadership Edition</div>
+  <h1 class="intro-h1">How do you lead when everything is on the line?</h1>
+  <p class="intro-sub">20 real business dilemmas. Choose how you would decide — then discover how history's greatest leaders actually handled the same moment.</p>
+  <div class="dimension-grid">
+    <div class="dim-card"><span class="dim-dot" style="background:#C9A84C"></span><span class="dim-name">Vision</span><div class="dim-desc">Long-range, contrarian, disruptive thinking</div></div>
+    <div class="dim-card"><span class="dim-dot" style="background:#2A7A6A"></span><span class="dim-name">Execution</span><div class="dim-desc">Systems, data, process, disciplined delivery</div></div>
+    <div class="dim-card"><span class="dim-dot" style="background:#5D3D9B"></span><span class="dim-name">People</span><div class="dim-desc">Culture, trust, empathy, stakeholder care</div></div>
+    <div class="dim-card"><span class="dim-dot" style="background:#8B2020"></span><span class="dim-name">Risk</span><div class="dim-desc">Boldness, speed, asymmetric bets</div></div>
+  </div>
+  <button class="start-btn" onclick="startQuiz()">Enter the room →</button>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="screen"></section>
+
+<!-- RESULT -->
+<section id="result" class="screen"></section>
+
+<script>
+/* ════════════════════════════════════════════════════════════════
+   QUESTIONS
+   dim: V=Vision, E=Execution, P=People, R=Risk
+════════════════════════════════════════════════════════════════ */
+const Qs = [
+  {
+    num: 1,
+    theme: "Market Entry",
+    q: "Your product is ready. You have one shot at launch. Do you go wide — announce to everyone — or stay hidden and build quietly until you're unbeatable?",
+    context: "You've spent 18 months building. Cash is limited. The window feels right.",
+    opts: [
+      {
+        text: "Launch publicly and loudly. Create maximum noise, get press, build a waitlist. First-mover attention compounds.",
+        dim: "R",
+        person: "Reid Hoffman", emoji: "🔗",
+        company: "LinkedIn · 2003",
+        story: "Hoffman believed in moving fast and recruiting aggressively. LinkedIn launched at a time when social networks were untested for professionals. He used his existing network to seed the platform, creating enough early gravity to attract others.",
+        outcome: "win",
+        outcomeNote: "LinkedIn reached 1M users in ~16 months. Sold to Microsoft for $26.2B in 2016."
+      },
+      {
+        text: "Stay in stealth. Keep iterating. Only launch when the product is so good it sells itself without any marketing.",
+        dim: "E",
+        person: "Steve Jobs", emoji: "🍎",
+        company: "Apple · 1984",
+        story: "Jobs obsessively delayed the original Mac until he believed every detail was right. He rejected the idea of 'good enough' launches. When the Mac finally debuted, the '1984' ad and live demo created a cultural moment, not a product announcement.",
+        outcome: "win",
+        outcomeNote: "The Mac launch is still studied as one of the most impactful product launches in tech history."
+      },
+      {
+        text: "Launch in one specific city or segment. Prove the model locally, then scale. Don't overpromise.",
+        dim: "E",
+        person: "Brian Chesky", emoji: "🏠",
+        company: "Airbnb · 2008",
+        story: "Airbnb launched during the 2008 Democratic National Convention in Denver — a single event where hotels were full. They rented air mattresses in their apartment. This hyper-local, hyper-specific launch validated demand without burning resources.",
+        outcome: "win",
+        outcomeNote: "Airbnb grew from air mattresses in Denver to a $75B company at IPO in 2020."
+      },
+      {
+        text: "Partner with a bigger player first. Use their audience and distribution to launch with instant reach.",
+        dim: "P",
+        person: "Howard Schultz", emoji: "☕",
+        company: "Starbucks · 1982",
+        story: "Before starting his own company, Schultz worked for Starbucks and used the existing brand's infrastructure to test his espresso bar concept. He understood that a trusted platform could accelerate an unproven idea.",
+        outcome: "mixed",
+        outcomeNote: "Schultz eventually bought Starbucks for $3.8M and built it into a global brand with 35,000+ locations."
+      }
+    ]
+  },
+  {
+    num: 2,
+    theme: "Pricing Strategy",
+    q: "You need to set a price for a breakthrough product. What's your move?",
+    context: "Your product is genuinely better than anything on the market. But the market doesn't know that yet.",
+    opts: [
+      {
+        text: "Price it low to dominate fast. Volume and market share matter more than margin early on.",
+        dim: "R",
+        person: "Jeff Bezos", emoji: "📦",
+        company: "Amazon · 1994",
+        story: "Bezos priced books at 20–30% below retail from day one, absorbing losses to build customer loyalty. His memo to the board: 'We plan to lose money for a long time.' The low price strategy locked in habits before competitors noticed.",
+        outcome: "win",
+        outcomeNote: "Amazon's low-price philosophy eventually became a structural cost advantage. Market cap hit $2T in 2024."
+      },
+      {
+        text: "Price it high. Signal quality. Premium pricing attracts premium customers who tell others.",
+        dim: "V",
+        person: "Steve Jobs", emoji: "🍎",
+        company: "Apple · 2007",
+        story: "Jobs priced the original iPhone at $499–$599 when smartphones were $99–$199. Analysts called it delusional. He argued price was a signal — cheap meant forgettable. The high price created aspiration.",
+        outcome: "win",
+        outcomeNote: "iPhone became Apple's core revenue engine. Over 2.3 billion units sold to date."
+      },
+      {
+        text: "Free tier to get users, then upsell. Let the product prove itself before you ask for money.",
+        dim: "E",
+        person: "Stewart Butterfield", emoji: "💬",
+        company: "Slack · 2013",
+        story: "Slack launched free for small teams, with no time limits. Only larger teams triggered paid plans. This removed every barrier to adoption. Butterfield's insight: the cost of giving away the product to early adopters was minimal compared to word-of-mouth value.",
+        outcome: "win",
+        outcomeNote: "Slack reached $7B ARR before being acquired by Salesforce for $27.7B in 2021."
+      },
+      {
+        text: "Price it the same as competitors. Don't give the market any reason to question your legitimacy.",
+        dim: "P",
+        person: "Howard Schultz", emoji: "☕",
+        company: "Starbucks · 1987",
+        story: "Early Starbucks was priced at a slight premium to diner coffee but below fine dining. Schultz understood that radical premium pricing before the brand was established would exclude his target middle-class audience. He built the premium gradually.",
+        outcome: "mixed",
+        outcomeNote: "Starbucks later moved to aggressive premium pricing once brand loyalty was locked in."
+      }
+    ]
+  },
+  {
+    num: 3,
+    theme: "Competitive Threat",
+    q: "A much larger, better-funded competitor has just entered your market with a product nearly identical to yours. What do you do?",
+    context: "They have 10x your resources. Their brand is known. Your customers are asking questions.",
+    opts: [
+      {
+        text: "Double down on your niche. Become the best in the world at the one thing they can't copy — your relationship with your specific customer.",
+        dim: "V",
+        person: "Reed Hastings", emoji: "🎬",
+        company: "Netflix vs Blockbuster · 2004",
+        story: "When Blockbuster launched an online service, Netflix doubled down on algorithms, personalisation and streaming — areas Blockbuster's retail infrastructure couldn't match. Hastings understood the big competitor's strength was also its constraint.",
+        outcome: "win",
+        outcomeNote: "Blockbuster filed for bankruptcy in 2010. Netflix reached 260M subscribers by 2024."
+      },
+      {
+        text: "Cut prices immediately. Make the cost of competing too high for them to sustain.",
+        dim: "R",
+        person: "Elon Musk", emoji: "⚡",
+        company: "Tesla vs legacy automakers · 2023",
+        story: "When Ford and GM launched EVs, Tesla aggressively cut prices — sometimes 20% in a single announcement — to maintain volume advantage. Musk used Tesla's lower cost structure to squeeze margin out of rivals before they could gain traction.",
+        outcome: "mixed",
+        outcomeNote: "Tesla maintained EV market share but profit margins fell sharply in 2023–2024."
+      },
+      {
+        text: "Ignore them publicly and move faster. Announce your next product, not a response.",
+        dim: "E",
+        person: "Steve Jobs", emoji: "🍎",
+        company: "Apple vs Microsoft Zune · 2006",
+        story: "When Microsoft launched the Zune MP3 player to compete with iPod, Apple didn't respond defensively. Jobs fast-tracked the iPhone instead. The response to the competitive threat was a category-defining new product, not a defensive move.",
+        outcome: "win",
+        outcomeNote: "Zune was discontinued in 2011. iPhone became the most profitable consumer product ever made."
+      },
+      {
+        text: "Partner with them. If you can't beat them, find a way to co-exist or complement.",
+        dim: "P",
+        person: "Satya Nadella", emoji: "🪟",
+        company: "Microsoft · 2014",
+        story: "Nadella inherited a Microsoft that saw Linux and open-source as threats. He made the radical decision to embrace them — porting Office to iOS and Android, buying GitHub, joining the Linux Foundation. 'Love' your competitors where it makes strategic sense.",
+        outcome: "win",
+        outcomeNote: "Microsoft's market cap rose from $300B in 2014 to $3T+ under Nadella's partnership-first strategy."
+      }
+    ]
+  },
+  {
+    num: 4,
+    theme: "Hiring",
+    q: "You need to make your most important hire. The role is critical. Two candidates: one is brilliant but abrasive, the other is collaborative but merely excellent. Who do you hire?",
+    context: "The role shapes your culture. Everyone on your team is watching this decision.",
+    opts: [
+      {
+        text: "The brilliant one. Talent density matters more than likability. Raise the bar relentlessly.",
+        dim: "E",
+        person: "Reed Hastings", emoji: "🎬",
+        company: "Netflix · 2009",
+        story: "Netflix's famous culture deck states: 'We are a team, not a family. Adequate performance gets a generous severance package.' Hastings built a culture where talent density was the only metric. He hired the brilliant abrasive person and managed the friction.",
+        outcome: "mixed",
+        outcomeNote: "Netflix's culture is praised and feared in equal measure. It produces extraordinary output and high turnover."
+      },
+      {
+        text: "The collaborative one. Culture is compounding. One toxic hire can poison dozens of relationships.",
+        dim: "P",
+        person: "Satya Nadella", emoji: "🪟",
+        company: "Microsoft · 2014",
+        story: "Nadella's first act as CEO was to change Microsoft's hiring philosophy. He removed stack ranking — which had created internal competition — and hired for growth mindset and empathy. His own hire was criticised as 'too nice'. He proved the doubters wrong.",
+        outcome: "win",
+        outcomeNote: "Employee satisfaction and market cap both tripled under Nadella's people-first hiring philosophy."
+      },
+      {
+        text: "Neither. Reject both and keep searching. This hire is too important to compromise.",
+        dim: "V",
+        person: "Steve Jobs", emoji: "🍎",
+        company: "Apple · 1997",
+        story: "On returning to Apple, Jobs fired 70% of the product line and most of its leadership. He refused to hire anyone who wasn't both brilliant and believed in the mission. The vacancy was always preferable to the wrong person.",
+        outcome: "win",
+        outcomeNote: "Apple went from near bankruptcy in 1997 to the world's most valuable company by 2010."
+      },
+      {
+        text: "Hire the brilliant one on a trial basis. Set clear expectations. Give the abrasive behaviour a defined window to change.",
+        dim: "R",
+        person: "Elon Musk", emoji: "⚡",
+        company: "SpaceX · 2002",
+        story: "Musk routinely hired the most technically brilliant engineers regardless of social skills, but made explicit demands on behaviour and output from day one. He gave probationary periods where clear improvement was required — and enforced them.",
+        outcome: "mixed",
+        outcomeNote: "SpaceX built a world-class engineering team but has also faced high-profile departures and management controversies."
+      }
+    ]
+  },
+  {
+    num: 5,
+    theme: "Crisis Management",
+    q: "Your product has failed publicly. Customers are angry, press is covering it, and your team is watching how you respond. What's your first move?",
+    context: "The situation is bad but not fatal — if managed well. Every hour of delay makes it worse.",
+    opts: [
+      {
+        text: "Go public immediately with a full apology and a specific plan. Transparency is the fastest way to rebuild trust.",
+        dim: "P",
+        person: "Brian Chesky", emoji: "🏠",
+        company: "Airbnb · 2011",
+        story: "When an Airbnb host's home was ransacked by guests in 2011, Chesky initially tried to quietly resolve it. When the host went public, he issued a full apology, admitted his mistake in handling it, and launched a $1M host guarantee. Owning the failure was the turning point.",
+        outcome: "win",
+        outcomeNote: "Airbnb's response became a case study in crisis management. The $1M guarantee is still in place today."
+      },
+      {
+        text: "Say nothing until you have a complete solution to announce. A partial response makes you look incompetent.",
+        dim: "E",
+        person: "Steve Jobs", emoji: "🍎",
+        company: "Apple · 2010 (Antennagate)",
+        story: "When iPhone 4 had reception problems from holding it a certain way, Jobs waited before responding. He then called a press conference and gave away free cases — but only after Apple's engineers had a solution. No apology, just a fix.",
+        outcome: "mixed",
+        outcomeNote: "Jobs' response was criticised as arrogant but the iPhone 4 went on to be Apple's best-selling phone to date."
+      },
+      {
+        text: "Have your PR team respond with a measured, carefully worded statement. Don't personalise the crisis.",
+        dim: "R",
+        person: "Mark Zuckerberg", emoji: "📘",
+        company: "Facebook · 2018",
+        story: "During the Cambridge Analytica scandal, Facebook's initial response was through PR intermediaries and legal language. Zuckerberg waited days before making a personal statement. The delay and corporate language amplified the public's sense that Facebook didn't care.",
+        outcome: "loss",
+        outcomeNote: "Facebook lost $80B in market cap in days. Zuckerberg was called before Congress. The delayed response is a textbook example of what not to do."
+      },
+      {
+        text: "Fix the problem first, compensate affected customers, then communicate — actions before words.",
+        dim: "V",
+        person: "Johnson & Johnson · 1982", emoji: "💊",
+        company: "J&J Tylenol Crisis",
+        story: "When Tylenol was laced with cyanide, J&J CEO James Burke recalled 31 million bottles before the government required it, at a cost of $100M. He went on television personally. The action happened before any press release.",
+        outcome: "win",
+        outcomeNote: "J&J regained 95% of Tylenol's market share within a year. The case is still taught in every business school."
+      }
+    ]
+  },
+  {
+    num: 6,
+    theme: "Growth Strategy",
+    q: "Your business is profitable and growing steadily. A bigger opportunity exists in an adjacent market. Do you expand now or consolidate first?",
+    context: "Competitors are starting to eye the same adjacent market. Cash is available.",
+    opts: [
+      {
+        text: "Expand immediately. First-mover advantage in the adjacent market is worth the execution risk.",
+        dim: "R",
+        person: "Elon Musk", emoji: "⚡",
+        company: "Tesla → Energy · 2015",
+        story: "While Tesla's car business was still unprofitable, Musk launched Tesla Energy (Powerwall, solar). He believed that vertical integration into clean energy was the mission — and that waiting for cars to stabilise first would mean missing the energy window.",
+        outcome: "mixed",
+        outcomeNote: "Tesla Energy generated $6B in revenue in 2023. The expansion took nearly a decade to become profitable."
+      },
+      {
+        text: "Dominate the core first. Expand only when competitors cannot dislodge you from your home market.",
+        dim: "E",
+        person: "Jeff Bezos", emoji: "📦",
+        company: "Amazon · 1994–2000",
+        story: "Bezos insisted on dominating books before adding CDs, DVDs, then electronics. He called it 'the regret minimisation framework' — he regretted missing opportunities, not expanding too slowly. But books first, everything else second.",
+        outcome: "win",
+        outcomeNote: "Amazon's sequential expansion — books → media → everything → cloud — is the most studied growth strategy in business."
+      },
+      {
+        text: "Acquire a company already in the adjacent market. Buy your way in and avoid the learning curve.",
+        dim: "V",
+        person: "Mark Zuckerberg", emoji: "📘",
+        company: "Facebook → Instagram · 2012",
+        story: "When Instagram was growing and threatening Facebook's mobile position, Zuckerberg paid $1B for a 13-person company with zero revenue. His board thought he was insane. He saw Instagram as the mobile feed Facebook couldn't build fast enough internally.",
+        outcome: "win",
+        outcomeNote: "Instagram was valued at $100B+ by 2018. The $1B acquisition is considered one of the greatest strategic moves in tech history."
+      },
+      {
+        text: "Form a strategic partnership or joint venture. Share the risk and the learning before committing fully.",
+        dim: "P",
+        person: "Howard Schultz", emoji: "☕",
+        company: "Starbucks · 1996",
+        story: "Starbucks partnered with Pepsi to create Frappuccino in a bottle, rather than building its own bottling infrastructure. Schultz understood that Pepsi's distribution was more valuable than Starbucks' capital at that stage of growth.",
+        outcome: "win",
+        outcomeNote: "The Starbucks-Pepsi partnership generated over $1B in annual revenue from bottled drinks alone."
+      }
+    ]
+  },
+  {
+    num: 7,
+    theme: "Culture & Leadership",
+    q: "Your company is scaling fast and the culture is fragmenting. Teams are siloed, communication is breaking down. What's your intervention?",
+    context: "You now have 300 employees in 4 offices. The startup spirit that made you successful is fading.",
+    opts: [
+      {
+        text: "Write a culture document. Publish it externally. Make your values non-negotiable and fire people who don't live them.",
+        dim: "E",
+        person: "Reed Hastings", emoji: "🎬",
+        company: "Netflix · 2009",
+        story: "The 'Netflix Culture Deck' — 125 slides on values, expectations and 'what we don't value' — was published publicly and became the most widely-shared corporate document in Silicon Valley. Sheryl Sandberg called it 'the most important document ever to come out of Silicon Valley.'",
+        outcome: "win",
+        outcomeNote: "Netflix's culture model has been replicated by hundreds of companies. The document has been viewed 20M+ times."
+      },
+      {
+        text: "Schedule face-to-face time across all teams. Culture is relationships, not documents. Invest in connection.",
+        dim: "P",
+        person: "Satya Nadella", emoji: "🪟",
+        company: "Microsoft · 2014",
+        story: "Nadella's first act as CEO was to hold a company-wide leadership offsite and share his own story — his son's disability, what empathy meant to him, how it shaped his management. He modelled vulnerability as a leadership tool.",
+        outcome: "win",
+        outcomeNote: "Microsoft's employee engagement scores rose dramatically in Nadella's first 18 months — a leading indicator of the performance renaissance that followed."
+      },
+      {
+        text: "Restructure the org. Flatten hierarchies. Put decision-making power close to the customer.",
+        dim: "V",
+        person: "Gary Hamel", emoji: "🏭",
+        company: "Semco Brazil · 1980s",
+        story: "Ricardo Semler (CEO of Semco) eliminated middle management entirely, let workers set their own salaries, and gave teams authority to hire and fire. Radical restructuring replaced culture management.",
+        outcome: "win",
+        outcomeNote: "Semco's revenue grew from $4M to $212M under Semler's radical restructuring. The model is still studied globally."
+      },
+      {
+        text: "Hire a Chief People Officer. Culture at scale is a professional discipline — bring in a specialist.",
+        dim: "R",
+        person: "Brian Chesky", emoji: "🏠",
+        company: "Airbnb · 2013",
+        story: "Chesky hired a head of Employee Experience before a head of HR, deliberately naming the role to signal that culture was a product — not a process. The CPO built belonging programmes that became central to how Airbnb attracted talent during explosive growth.",
+        outcome: "win",
+        outcomeNote: "Airbnb was repeatedly named one of the best places to work globally, even at 6,000+ employees."
+      }
+    ]
+  },
+  {
+    num: 8,
+    theme: "Investment Decision",
+    q: "You have a significant amount of capital to deploy. The market is uncertain. What's your framework?",
+    context: "A once-in-a-decade opportunity might be here — or it might be a trap. Analysts disagree.",
+    opts: [
+      {
+        text: "Be greedy when others are fearful. This is exactly when the best assets are at their cheapest.",
+        dim: "R",
+        person: "Warren Buffett", emoji: "💰",
+        company: "Berkshire Hathaway · 2008",
+        story: "During the 2008 financial crisis, when banks were collapsing and markets were in freefall, Buffett deployed $10B into Goldman Sachs in a single week. He wrote in the New York Times: 'Buy American. I am.'",
+        outcome: "win",
+        outcomeNote: "Buffett's Goldman investment returned over $3.7B in profit. His 2008 bets are among the most profitable in investing history."
+      },
+      {
+        text: "Wait for a clearer signal. Preserve optionality. A second-mover who's right beats a first-mover who's wrong.",
+        dim: "E",
+        person: "Charlie Munger", emoji: "📊",
+        company: "Berkshire Hathaway · Multiple cycles",
+        story: "Munger's discipline was to do nothing unless the opportunity was overwhelmingly obvious. 'Sit on your hands. The big money is not in the buying and selling, but in the waiting.' He would hold cash for years.",
+        outcome: "win",
+        outcomeNote: "Munger's patient capital philosophy helped Berkshire Hathaway compound at ~20% annually over 50 years."
+      },
+      {
+        text: "Diversify across multiple bets. No single position should define your outcome.",
+        dim: "P",
+        person: "Ray Dalio", emoji: "🌊",
+        company: "Bridgewater · 1975",
+        story: "Dalio's 'All Weather' portfolio was built on the principle that no one can reliably predict the future, so you build a portfolio that performs across all environments. Diversification by economic regime, not just asset class.",
+        outcome: "win",
+        outcomeNote: "Bridgewater became the world's largest hedge fund. The All Weather strategy is now used by sovereign wealth funds globally."
+      },
+      {
+        text: "Concentrate into your highest-conviction bet. Diversification is protection against ignorance.",
+        dim: "V",
+        person: "Peter Lynch", emoji: "📈",
+        company: "Fidelity Magellan · 1977–90",
+        story: "Lynch's Magellan fund held thousands of positions, but his biggest returns came from concentrated bets on overlooked consumer companies — Dunkin' Donuts, Taco Bell — that he discovered through personal observation. He invested in what he knew deeply.",
+        outcome: "win",
+        outcomeNote: "Magellan returned 29.2% annually under Lynch — the best 13-year run of any mutual fund in history."
+      }
+    ]
+  },
+  {
+    num: 9,
+    theme: "Sustainability & Ethics",
+    q: "A profitable part of your business is causing reputational harm and some environmental damage. It's not illegal but it's increasingly visible. What do you do?",
+    context: "Your board wants the revenue. Your employees are uncomfortable. A journalist is asking questions.",
+    opts: [
+      {
+        text: "Voluntarily phase it out before you're forced to. Moral authority is a competitive advantage.",
+        dim: "P",
+        person: "Yvon Chouinard", emoji: "🏔️",
+        company: "Patagonia · 1996",
+        story: "Patagonia discovered its cotton growing was damaging ecosystems. Chouinard had 18 months to convert all cotton to organic — a near-impossible timeline that cost millions. He did it anyway. 'If we don't do it now, we never will.'",
+        outcome: "win",
+        outcomeNote: "Patagonia's organic cotton switch became its most powerful marketing story. The brand grew from $125M to $1B+ in revenue partly driven by values-led customers."
+      },
+      {
+        text: "Invest in making it cleaner while keeping the revenue. Reform from within is more impactful than withdrawal.",
+        dim: "E",
+        person: "Paul Polman", emoji: "🌍",
+        company: "Unilever · 2009",
+        story: "Polman introduced the Unilever Sustainable Living Plan — not to exit profitable categories but to make them sustainable within a 10-year timeline. He believed business transformation was more powerful than retreat.",
+        outcome: "mixed",
+        outcomeNote: "Unilever's sustainable brands grew 69% faster than the rest of the portfolio. But critics argued the pace was too slow."
+      },
+      {
+        text: "Disclose it publicly before the journalist does. Control the narrative and announce a roadmap.",
+        dim: "V",
+        person: "Elon Musk", emoji: "⚡",
+        company: "Tesla · 2013",
+        story: "When a New York Times journalist wrote that the Model S ran out of charge on a test drive, Musk proactively released all the car's telemetry data — battery levels, temperature, driving speed — publicly online. Full disclosure as a weapon of credibility.",
+        outcome: "win",
+        outcomeNote: "Musk's radical transparency move was praised widely. Tesla's data-forward response set a precedent in the industry."
+      },
+      {
+        text: "Keep it. The job of a business is to make money legally. Use the profits to fund CSR elsewhere.",
+        dim: "R",
+        person: "Milton Friedman (doctrine)", emoji: "📋",
+        company: "General theory · 1970",
+        story: "Friedman famously argued in 1970 that the social responsibility of business is to increase profits. Many 20th-century executives followed this logic: keep the profitable division, fund a charity with the proceeds.",
+        outcome: "loss",
+        outcomeNote: "The Friedman doctrine is now widely discredited. Companies that followed it (Enron, Lehman) are case studies in what happens when profit is the only metric."
+      }
+    ]
+  },
+  {
+    num: 10,
+    theme: "Marketing",
+    q: "You're launching into a crowded market. How do you cut through the noise?",
+    context: "Every channel is saturated. Your ad spend will be dwarfed by established players. Your product is objectively better.",
+    opts: [
+      {
+        text: "Seed your product with the right 100 people. Influence flows from nodes, not mass media.",
+        dim: "V",
+        person: "Mark Zuckerberg", emoji: "📘",
+        company: "Facebook · 2004",
+        story: "Facebook launched at Harvard only — not because of resource constraints but by design. Exclusivity created demand. Each campus unlock felt like an event. By the time it opened to everyone, the product had social proof at hundreds of universities.",
+        outcome: "win",
+        outcomeNote: "Facebook reached 1M users in 9 months without any advertising spend. The scarcity model became a launch playbook."
+      },
+      {
+        text: "Say something so provocative that your category has no choice but to respond.",
+        dim: "R",
+        person: "Steve Jobs", emoji: "🍎",
+        company: "Apple · 1984",
+        story: "The '1984' Super Bowl ad showed Apple destroying IBM's dominance with a hammer. It aired once. It became the most talked-about ad in history not because of reach but because the message was so provocative that news stations replayed it for free.",
+        outcome: "win",
+        outcomeNote: "Apple generated millions in free media coverage from a single 60-second ad. Macintosh sold 72,000 units in the first 100 days."
+      },
+      {
+        text: "Be radically transparent about how your product is made. In a dishonest industry, honesty is a differentiator.",
+        dim: "P",
+        person: "Everlane", emoji: "👕",
+        company: "Everlane · 2010",
+        story: "Everlane launched with 'radical transparency' — every product showed its exact cost of materials, labour and markup. In fast fashion's world of obfuscation, showing the numbers was the marketing. No ad spend for the first two years.",
+        outcome: "mixed",
+        outcomeNote: "Everlane grew to $100M+ in revenue using transparency as marketing. Later faced criticism when internal practices didn't match the story."
+      },
+      {
+        text: "Dominate one channel completely rather than spreading thin across many.",
+        dim: "E",
+        person: "Gary Vaynerchuk", emoji: "📱",
+        company: "VaynerMedia · 2009",
+        story: "Vaynerchuk built his entire brand on YouTube wine videos before social media marketing was a profession. He didn't try every platform — he dominated one completely. 'Own the channel before the channel owns you.'",
+        outcome: "win",
+        outcomeNote: "Vaynerchuk's YouTube success launched a media and agency business worth $200M+."
+      }
+    ]
+  },
+  {
+    num: 11,
+    theme: "People Management",
+    q: "A top performer on your team is consistently underperforming for the last three months. They've been with you since the start. What do you do?",
+    context: "Everyone knows about it. Team morale is being affected. The person is a friend of yours.",
+    opts: [
+      {
+        text: "Have a direct, honest conversation immediately. Clarity is kindness. Tell them exactly what's wrong and what needs to change.",
+        dim: "E",
+        person: "Kim Scott", emoji: "📖",
+        company: "Google → concept of Radical Candor",
+        story: "Scott developed 'Radical Candor' after seeing managers at Google avoid difficult truths. Her model: care personally but challenge directly. The failure to tell someone they're underperforming is not kindness — it's 'ruinous empathy' that harms both the person and the team.",
+        outcome: "win",
+        outcomeNote: "Radical Candor became one of the most influential management frameworks in Silicon Valley. Adopted by companies from Apple to Uber."
+      },
+      {
+        text: "Give them more time. Context matters. Ask what's happening in their life before judging performance.",
+        dim: "P",
+        person: "Satya Nadella", emoji: "🪟",
+        company: "Microsoft · 2014",
+        story: "Nadella reversed Microsoft's 'stack ranking' system — which forced managers to rank and cut bottom performers — because it destroyed psychological safety. He believed context and support came before performance management.",
+        outcome: "win",
+        outcomeNote: "Microsoft's talent retention improved dramatically after eliminating stack ranking. The cultural shift preceded a decade of business success."
+      },
+      {
+        text: "Move them to a role that better fits their current state. Performance issues are often fit issues.",
+        dim: "V",
+        person: "Reed Hastings", emoji: "🎬",
+        company: "Netflix · Culture",
+        story: "Netflix's culture deck distinguishes between 'brilliant jerks' and 'recovering performers'. For someone who had always delivered, Hastings' instinct was to investigate the fit before concluding failure — sometimes a role mismatch explains a performance gap.",
+        outcome: "mixed",
+        outcomeNote: "Netflix has one of the highest performance bar cultures in tech — but also actively supports internal mobility before resorting to termination."
+      },
+      {
+        text: "Exit them quickly. Tolerating underperformance sends a message to your whole team about what you accept.",
+        dim: "R",
+        person: "Steve Jobs", emoji: "🍎",
+        company: "Apple · 1985–1997",
+        story: "Jobs was notorious for rapid exits of underperformers, even those who had been loyal. He believed that keeping someone who wasn't delivering was a form of disrespect — to them, to the team, and to the mission. 'The best thing I can do is be honest with people.'",
+        outcome: "mixed",
+        outcomeNote: "Jobs' approach created extraordinary output but also produced a culture of fear that cost Apple key talent at critical moments."
+      }
+    ]
+  },
+  {
+    num: 12,
+    theme: "Financing",
+    q: "You need significant capital to reach your next milestone. Two options are on the table. How do you choose?",
+    context: "Option A: Venture capital. Large amount, lose 25% equity, fast. Option B: Bank debt. Smaller amount, keep all equity, monthly repayments.",
+    opts: [
+      {
+        text: "Take the VC money. Equity is cheap when you're building something truly big. Speed matters more than ownership.",
+        dim: "R",
+        person: "Mark Zuckerberg", emoji: "📘",
+        company: "Facebook · 2004",
+        story: "Zuckerberg took Peter Thiel's $500K angel investment at a $4.9M valuation — giving up ~10% — even though he knew the dilution would compound through future rounds. He understood that equity in a small Facebook was worth less than a large piece of a huge Facebook.",
+        outcome: "win",
+        outcomeNote: "Zuckerberg retained 13% of Facebook at IPO — still worth $21B — while building a $100B company with other people's capital."
+      },
+      {
+        text: "Bootstrap. Take the debt or grow from revenue. Control is everything. Never give away equity early.",
+        dim: "V",
+        person: "Jan Koum", emoji: "💬",
+        company: "WhatsApp · 2009",
+        story: "Koum and Acton ran WhatsApp on minimal VC funding for years. They took a small seed round but were determined to grow through product quality, not marketing spend. By the time they were acquired, they had 55 employees.",
+        outcome: "win",
+        outcomeNote: "Facebook acquired WhatsApp for $19B in 2014 — one of the largest acquisitions in tech history for a company of 55 people."
+      },
+      {
+        text: "Raise from strategic investors — customers or partners who bring more than money.",
+        dim: "P",
+        person: "Howard Schultz", emoji: "☕",
+        company: "Starbucks · 1987",
+        story: "Schultz raised $3.8M to buy Starbucks from a group of 20+ investors — not VCs but local Seattle businesspeople who believed in the vision. Many were future brand ambassadors. The community nature of the cap table was itself a form of marketing.",
+        outcome: "win",
+        outcomeNote: "Starbucks' community-based early investors gave Schultz the brand credibility to open 6 new stores in year one."
+      },
+      {
+        text: "Delay fundraising. Build more proof points first to raise at a higher valuation later.",
+        dim: "E",
+        person: "Brian Chesky", emoji: "🏠",
+        company: "Airbnb · 2009",
+        story: "Chesky was rejected by every major VC in 2009. Rather than taking bad terms, he sold Obama-O's and Cap'n McCains cereal boxes to fund the company until the product improved enough to attract Sequoia Capital on better terms.",
+        outcome: "win",
+        outcomeNote: "Airbnb eventually raised at a $1.5B valuation in 2011. Chesky's patience on terms meant less dilution at a critical stage."
+      }
+    ]
+  },
+  {
+    num: 13,
+    theme: "Change Management",
+    q: "You've just become leader of a large organisation that needs significant change. Resistance is strong. How do you drive transformation?",
+    context: "The old guard is powerful. Many employees fear for their jobs. The status quo is comfortable but unsustainable.",
+    opts: [
+      {
+        text: "Move decisively and fast. Announce the changes. Let resistance be visible so you can address it directly.",
+        dim: "R",
+        person: "Lou Gerstner", emoji: "💻",
+        company: "IBM · 1993",
+        story: "Gerstner took over IBM when it was about to be broken up and losing $8B annually. His first move was to halt the break-up plan and announce a complete strategic pivot from hardware to services — ignoring the board's preferred restructuring. Fast, decisive, counter-consensus.",
+        outcome: "win",
+        outcomeNote: "IBM's market cap rose from $29B to $160B under Gerstner's 9-year tenure. He is credited with saving the company."
+      },
+      {
+        text: "Start with the culture, not the strategy. Change what people believe before you change what they do.",
+        dim: "P",
+        person: "Satya Nadella", emoji: "🪟",
+        company: "Microsoft · 2014",
+        story: "Nadella's first act was not a strategic announcement but a book recommendation — 'Mindset' by Carol Dweck. He wanted Microsoft to move from 'know-it-alls' to 'learn-it-alls'. Culture first, strategy second.",
+        outcome: "win",
+        outcomeNote: "Microsoft's cultural transformation preceded its cloud dominance. Azure revenue grew from near-zero in 2014 to $100B+ by 2024."
+      },
+      {
+        text: "Find and empower internal champions. Change led from inside is more durable than change imposed from outside.",
+        dim: "V",
+        person: "Alan Mulally", emoji: "🚗",
+        company: "Ford · 2006",
+        story: "Mulally introduced 'One Ford' — a unified global strategy — but implemented it by building a coalition of internal believers before forcing compliance. He held weekly leadership meetings where leaders had to show red/yellow/green status openly, which shifted the culture from hiding problems to solving them.",
+        outcome: "win",
+        outcomeNote: "Ford was the only US auto company that didn't require a government bailout in 2008. Mulally's turnaround is a management school staple."
+      },
+      {
+        text: "Change the incentive structure first. People follow money. Realign what you reward and the behaviour will follow.",
+        dim: "E",
+        person: "Andy Grove", emoji: "💾",
+        company: "Intel · 1987",
+        story: "Grove realised Intel had drifted from memory chips to microprocessors almost accidentally. He formalised this by changing how resources were allocated — more to processors, less to memory — before making any official strategy announcement. The budget was the strategy.",
+        outcome: "win",
+        outcomeNote: "Intel's pivot to microprocessors made it the most valuable chip company in the world for the next 30 years."
+      }
+    ]
+  },
+  {
+    num: 14,
+    theme: "Innovation",
+    q: "Your core product is still profitable but growing slowly. Where do you invest for the next decade?",
+    context: "You could optimise the existing cash cow or bet on something uncertain but potentially transformative.",
+    opts: [
+      {
+        text: "Double down on the core. Incremental improvement at scale generates more value than speculative moonshots.",
+        dim: "E",
+        person: "Warren Buffett", emoji: "💰",
+        company: "Coca-Cola investment · 1988",
+        story: "Buffett bought 7% of Coca-Cola when it was considered a boring consumer staple. His logic: wide moat, consistent cash flow, global brand. Optimise the core, don't fix what isn't broken.",
+        outcome: "win",
+        outcomeNote: "Buffett's Coke investment has returned 2,400% over 35 years. The original stake of $1B is now worth ~$25B."
+      },
+      {
+        text: "Fund a separate innovation lab completely insulated from the core business. Let it cannibalise you before someone else does.",
+        dim: "V",
+        person: "Jeff Bezos", emoji: "📦",
+        company: "Amazon Web Services · 2006",
+        story: "AWS started as an internal project in an organisation that had no business building cloud infrastructure. Bezos insulated the team from Amazon's retail operations and gave them a separate P&L. The result was a business that now generates more profit than all of Amazon's retail.",
+        outcome: "win",
+        outcomeNote: "AWS generated $90B in revenue in 2023. It is the most profitable division of the world's most complex retailer."
+      },
+      {
+        text: "Acquire startups working on the disruptive technology. Buy innovation rather than build it.",
+        dim: "R",
+        person: "Sundar Pichai", emoji: "🔍",
+        company: "Google → DeepMind · 2014",
+        story: "Google acquired DeepMind for $500M when AI was still considered a research project, not a product. Pichai wanted Google to be an 'AI-first company' before the category existed. The acquisition gave Google an unassailable lead in AI research.",
+        outcome: "win",
+        outcomeNote: "DeepMind's AlphaFold solved a 50-year-old biology problem. Google's AI capabilities are now central to its $2T market cap."
+      },
+      {
+        text: "Ask your customers what they want next. Co-develop the innovation with the people who will buy it.",
+        dim: "P",
+        person: "Howard Schultz", emoji: "☕",
+        company: "Starbucks · 2008",
+        story: "Starbucks launched MyStarbucksIdea.com — a platform where customers submitted product ideas. The company implemented hundreds of customer-generated innovations, including the pumpkin spice latte and the gold loyalty card.",
+        outcome: "win",
+        outcomeNote: "Customer co-created products became Starbucks' fastest-growing segment. The model is now standard in consumer brand innovation."
+      }
+    ]
+  },
+  {
+    num: 15,
+    theme: "PESTLE — Political Risk",
+    q: "A government in a key market introduces regulation that would significantly increase your operating costs. Your market share there is 40%. What's your strategy?",
+    context: "The regulation is not yet passed. You have 6 months before it takes effect if passed.",
+    opts: [
+      {
+        text: "Lobby aggressively. Regulations are made by people. Engage the political process before the law is written.",
+        dim: "R",
+        person: "Elon Musk", emoji: "⚡",
+        company: "Tesla · EV Tax Credits",
+        story: "Musk actively engaged with the US government on EV tax credit legislation, at times publicly supporting, at times criticising specific policies. He understood that regulatory frameworks are negotiated, not received.",
+        outcome: "mixed",
+        outcomeNote: "Tesla benefited enormously from the Inflation Reduction Act EV credits while also repeatedly criticising government intervention as a principle."
+      },
+      {
+        text: "Comply early and use compliance as a marketing message. Being ahead of regulation is a brand signal.",
+        dim: "P",
+        person: "Paul Polman", emoji: "🌍",
+        company: "Unilever · 2010s",
+        story: "Unilever proactively adopted environmental standards beyond legal requirements, then used this compliance leadership in its marketing. 'Sustainable Living Brands' were positioned as the future rather than the compliant present.",
+        outcome: "win",
+        outcomeNote: "Unilever's sustainability-positioned brands grew 3x faster than its conventional product lines."
+      },
+      {
+        text: "Accelerate your product roadmap so that by the time the regulation passes, you've already solved the problem it's trying to fix.",
+        dim: "V",
+        person: "Reed Hastings", emoji: "🎬",
+        company: "Netflix · Content regulation",
+        story: "As countries introduced local content quotas for streaming platforms, Netflix began investing in local productions (Korean dramas, Spanish thrillers, Indian films) before the regulations required it. By the time laws passed, Netflix was already compliant and ahead.",
+        outcome: "win",
+        outcomeNote: "Netflix's local content strategy turned a regulatory obligation into a competitive advantage. Korean originals became a global revenue driver."
+      },
+      {
+        text: "Diversify your geographic revenue mix so no single government's decision is existential.",
+        dim: "E",
+        person: "Ray Dalio", emoji: "🌊",
+        company: "Bridgewater · Global macro",
+        story: "Dalio's approach to political risk is systematic: never allow any single country's regulatory or political environment to represent more than 20% of portfolio exposure. He treats political risk like weather — you can't control it, only hedge against it.",
+        outcome: "win",
+        outcomeNote: "Bridgewater's systematic approach to political risk has allowed the fund to survive regulatory environments in 40+ countries."
+      }
+    ]
+  },
+  {
+    num: 16,
+    theme: "Customer Focus",
+    q: "Your business is struggling. You need to decide where to focus your energy. Do you start with the customer or with the product?",
+    context: "You have limited resources. Some say the product needs fixing first. Others say talk to customers.",
+    opts: [
+      {
+        text: "Start with the customer. Everything else is speculation until you know their actual problem.",
+        dim: "P",
+        person: "Sam Walton", emoji: "🛒",
+        company: "Walmart · 1945",
+        story: "Walton personally visited stores, talked to customers, and swept floors well into his years as CEO. He said 'the customer is the boss' — not as a slogan but as an operating model. Walmart's entire strategy came from listening to what budget shoppers couldn't get elsewhere.",
+        outcome: "win",
+        outcomeNote: "Walmart became the world's largest retailer — #1 on the Fortune 500 for 10 of the last 20 years."
+      },
+      {
+        text: "Start with the product. If you build something truly great, customers find you.",
+        dim: "V",
+        person: "Steve Jobs", emoji: "🍎",
+        company: "Apple · iPhone",
+        story: "Jobs famously dismissed customer research: 'It's not the consumers' job to know what they want.' The iPhone was built around a vision of what the mobile internet could be — not what customers asked for. No focus groups, no surveys.",
+        outcome: "win",
+        outcomeNote: "The iPhone is the most commercially successful consumer product in history. No customer asked for it. 2.3B+ sold."
+      },
+      {
+        text: "Start with the data. Let behaviour tell you what customers actually do, not what they say.",
+        dim: "E",
+        person: "Jeff Bezos", emoji: "📦",
+        company: "Amazon · Every decision",
+        story: "Amazon's approach: A/B test everything, trust the data not the focus group. Bezos quoted: 'Customers don't know what they want until you show it to them — and then you watch what they actually click.'",
+        outcome: "win",
+        outcomeNote: "Amazon's obsession with click-level data drove innovations from one-click purchasing to Prime — none of which customers asked for in surveys."
+      },
+      {
+        text: "Start with your frontline employees. They hear the customer every day. Most leaders just don't listen to them.",
+        dim: "R",
+        person: "Howard Schultz", emoji: "☕",
+        company: "Starbucks · 2007",
+        story: "When Schultz returned as CEO in 2008, his first act was a 3-day leadership conference — but not with senior management. He spent time with baristas, the people who heard customer complaints daily. They redesigned the store experience based on what baristas reported, not what HQ assumed.",
+        outcome: "win",
+        outcomeNote: "Starbucks' revenue grew from $9.4B to $14.9B in Schultz's second tenure, driven heavily by the store experience redesign."
+      }
+    ]
+  },
+  {
+    num: 17,
+    theme: "Brand Strategy",
+    q: "Your brand has become associated with something outdated. A new generation of customers sees it as irrelevant. What's your move?",
+    context: "The loyal old customers still buy. But the new generation — your future — doesn't.",
+    opts: [
+      {
+        text: "Full rebrand. New name, new visual identity, new positioning. Make it impossible to connect the old and new.",
+        dim: "R",
+        person: "Phil Knight", emoji: "👟",
+        company: "Nike · 1971",
+        story: "Blue Ribbon Sports became Nike and adopted a $35 logo from a design student. Knight wasn't entirely sure about it but believed the break from the past was necessary. The new brand was built around athletes and aspiration, not shoes.",
+        outcome: "win",
+        outcomeNote: "Nike became the world's most valuable apparel brand at $33B+."
+      },
+      {
+        text: "Don't rebrand — reposition. Keep the name, change the story around it.",
+        dim: "V",
+        person: "Howard Schultz", emoji: "☕",
+        company: "Starbucks · 2008",
+        story: "When Schultz returned as CEO, Starbucks was seen as mass-market and uninspiring by coffee connoisseurs. He didn't rebrand — he repositioned: better beans, barista training, store redesign. The name stayed. The story changed.",
+        outcome: "win",
+        outcomeNote: "Starbucks' 'third place' repositioning increased average ticket price and brought back lapsed customers without losing core loyalists."
+      },
+      {
+        text: "Create a sub-brand targeting the new demographic. Let the two co-exist.",
+        dim: "E",
+        person: "Toyota → Lexus · 1989", emoji: "🚗",
+        company: "Toyota",
+        story: "Toyota's brand was associated with economy and reliability — not luxury. Rather than repositioning the parent brand, Toyota created Lexus as a completely separate premium brand with separate dealerships and design language.",
+        outcome: "win",
+        outcomeNote: "Lexus became the top-selling luxury car brand in the US within 5 years of launch."
+      },
+      {
+        text: "Let the old customers go. Bet fully on the new generation, even if it means short-term revenue decline.",
+        dim: "P",
+        person: "Reed Hastings", emoji: "🎬",
+        company: "Netflix · 2011",
+        story: "Netflix spun off its DVD business as 'Qwikster' to signal that streaming was the future, even if it alienated DVD customers. The backlash was fierce and Qwikster was cancelled — but the underlying principle (streaming first) remained.",
+        outcome: "mixed",
+        outcomeNote: "The Qwikster decision is considered a tactical failure. But Netflix's strategic commitment to streaming — despite the backlash — made it the category leader."
+      }
+    ]
+  },
+  {
+    num: 18,
+    theme: "Operations",
+    q: "You're running out of capacity. You can't fulfil demand. Growth is being choked. What's your priority?",
+    context: "You could build, outsource, or acquire. Each path has different risk and speed profiles.",
+    opts: [
+      {
+        text: "Build it yourself. Own the infrastructure. Control the quality and the data.",
+        dim: "V",
+        person: "Jeff Bezos", emoji: "📦",
+        company: "Amazon Logistics · 2013",
+        story: "Amazon spent $13B building its own delivery network when UPS and FedEx couldn't scale fast enough. Bezos believed logistics was too central to customer experience to outsource. Internal build was slower and costlier but created an unassailable competitive advantage.",
+        outcome: "win",
+        outcomeNote: "Amazon Logistics now delivers more packages than FedEx in the US and operates 270+ fulfillment centres globally."
+      },
+      {
+        text: "Outsource to specialists. Focus on your core competency and let others solve the infrastructure problem.",
+        dim: "E",
+        person: "Apple · Manufacturing", emoji: "🍎",
+        company: "Apple → Foxconn",
+        story: "Jobs made the decision to outsource all manufacturing to Foxconn in China. Apple focused entirely on design and software. The result: Apple's margins were among the highest in consumer electronics while bearing zero manufacturing capex.",
+        outcome: "win",
+        outcomeNote: "Apple's gross margins run at 43–46% — extraordinary for a physical product company. Manufacturing outsourcing is central to this model."
+      },
+      {
+        text: "Acquire a company that already has the capacity. Buy what would take years to build.",
+        dim: "R",
+        person: "Elon Musk", emoji: "⚡",
+        company: "Tesla → Grohmann Engineering · 2017",
+        story: "When Tesla struggled to manufacture at scale, Musk acquired a German automation company — Grohmann Engineering — that had built advanced manufacturing systems for other auto companies. The acquisition gave Tesla a 5-year head start in automated assembly.",
+        outcome: "win",
+        outcomeNote: "Tesla's Gigafactories became the most advanced car manufacturing operations in the world, in part due to Grohmann's capabilities."
+      },
+      {
+        text: "Raise prices to slow demand while you build capacity. Use your pricing power as a production valve.",
+        dim: "P",
+        person: "Porsche · 1990s", emoji: "🏎️",
+        company: "Porsche",
+        story: "Porsche deliberately limited production volume and raised prices to maintain exclusivity while its factories were capacity-constrained. The scarcity created waiting lists that reinforced the brand's premium positioning.",
+        outcome: "win",
+        outcomeNote: "Porsche is the most profitable car company per vehicle sold in the world, generating more profit per car than any other manufacturer."
+      }
+    ]
+  },
+  {
+    num: 19,
+    theme: "Stakeholder Management",
+    q: "Your investors want faster growth, your employees want better conditions, and your customers want lower prices. You can't fully satisfy all three. Who do you prioritise?",
+    context: "This is the defining tension of every business. Your answer reveals your management philosophy.",
+    opts: [
+      {
+        text: "The customer, always. Happy customers create the long-term value that satisfies everyone else.",
+        dim: "P",
+        person: "Jeff Bezos", emoji: "📦",
+        company: "Amazon · every shareholder letter",
+        story: "Every Amazon shareholder letter begins with a reminder that long-term value comes from customer obsession, not short-term profits. Bezos famously said: 'Obsess over customers, not competitors.' Wall Street was secondary for Amazon's first 20 years.",
+        outcome: "win",
+        outcomeNote: "Amazon's customer obsession strategy is now standard MBA curriculum. $2T market cap is the result."
+      },
+      {
+        text: "The employees. They're the ones who create the product and the service. Motivated people solve everything else.",
+        dim: "V",
+        person: "Richard Branson", emoji: "✈️",
+        company: "Virgin · 1970s–present",
+        story: "Branson's philosophy: 'Clients do not come first. Employees come first. If you take care of your employees, they will take care of the clients.' Virgin built its brand almost entirely on employee experience as a differentiator.",
+        outcome: "mixed",
+        outcomeNote: "Virgin Atlantic has repeatedly been cited as one of the best airlines to work for. Customer satisfaction follows. Financial performance has been more volatile."
+      },
+      {
+        text: "The investors. Without their continued support, the business stops. Be honest about trade-offs.",
+        dim: "E",
+        person: "Warren Buffett", emoji: "💰",
+        company: "Berkshire Hathaway",
+        story: "Buffett writes his annual letters directly to shareholders — treating them as partners, not shareholders. His philosophy: manage the business for owners, not quarter-to-quarter sentiment. He refuses to split the stock or manage to EPS.",
+        outcome: "win",
+        outcomeNote: "Berkshire Hathaway has compounded at ~20% annually for 50 years. Long-term shareholder focus creates alignment, not conflict."
+      },
+      {
+        text: "Define a hierarchy clearly and communicate it. Ambiguity is more damaging than disappointing someone.",
+        dim: "R",
+        person: "Satya Nadella", emoji: "🪟",
+        company: "Microsoft · Culture Reset",
+        story: "Nadella was explicit about stakeholder priority: mission first, customers second, partners third, employees fourth. The clarity wasn't about ranking people's worth — it was about decision-making frameworks when trade-offs arose.",
+        outcome: "win",
+        outcomeNote: "Microsoft's clear stakeholder hierarchy enabled faster decisions across a 200,000-person organisation."
+      }
+    ]
+  },
+  {
+    num: 20,
+    theme: "Vision",
+    q: "You have the opportunity to define a long-term vision for your organisation. How far out do you go — and how specific?",
+    context: "Too vague and it's meaningless. Too specific and it becomes a cage. The right answer has inspired some of history's greatest organisations.",
+    opts: [
+      {
+        text: "10-year vision, deliberately audacious and slightly impossible. It has to scare you a little.",
+        dim: "V",
+        person: "Elon Musk", emoji: "⚡",
+        company: "SpaceX · 2002",
+        story: "SpaceX's founding vision: make humanity multi-planetary, with Mars as the first destination. Musk put a 10-year timeline on landing on Mars in 2002. It was dismissed as fantasy. The vision was so audacious it attracted people who couldn't work anywhere else.",
+        outcome: "win",
+        outcomeNote: "SpaceX became the world's most valuable private company at $200B+. It has achieved what NASA took decades to do, in 20 years."
+      },
+      {
+        text: "3-year vision, specific and measurable. Vision without accountability is just daydreaming.",
+        dim: "E",
+        person: "Andy Grove", emoji: "💾",
+        company: "Intel · OKRs",
+        story: "Grove invented the OKR system (Objectives and Key Results) at Intel. His belief: the best vision is the one that can be measured quarterly. Abstract goals create abstract effort. Specific, time-bound objectives create specific behaviour.",
+        outcome: "win",
+        outcomeNote: "Grove's OKR system was adopted by Google, and later by thousands of companies. It is now the dominant goal-setting framework in Silicon Valley."
+      },
+      {
+        text: "50-year vision. You're not building a business — you're building an institution. Think in generations.",
+        dim: "R",
+        person: "Masayoshi Son", emoji: "🗾",
+        company: "SoftBank · 1981",
+        story: "Son created a 300-year business plan for SoftBank in 1981. He believed that only institutions with century-scale vision could make the decisions required to transform industries. Most people thought it was theatre. He invested accordingly.",
+        outcome: "mixed",
+        outcomeNote: "SoftBank's Vision Fund became the world's largest technology fund. Son's bets have included transformative wins and spectacular losses."
+      },
+      {
+        text: "No fixed timeline. Articulate the purpose and let the time horizon take care of itself.",
+        dim: "P",
+        person: "Yvon Chouinard", emoji: "🏔️",
+        company: "Patagonia · 2022",
+        story: "Chouinard gave the entire company away to a trust in 2022. His 'vision' had no timeline — just a purpose: use business to save the planet. In 2022 he transferred all $3B in ownership to an environmental trust. 'Earth is now our only shareholder.'",
+        outcome: "win",
+        outcomeNote: "Patagonia's purposeful model generated $50M in media coverage from a single ownership announcement. The brand grew 10% in revenue the year after."
+      }
+    ]
+  }
+];
+
+/* ════════════════════════════════════════════════════════════════
+   ARCHETYPES (based on dominant dimension pattern)
+════════════════════════════════════════════════════════════════ */
+const ARCHETYPES = {
+  VVVV: {
+    name: "The Contrarian Visionary",
+    tagline: "You see what others dismiss as impossible — and build it anyway.",
+    desc: "Your decisions are driven by long-range conviction, not short-term feedback. You're willing to be wrong for years to be spectacularly right. The risk is impatience with execution and undervaluing the people who make your vision real. Historical company: SpaceX, early Apple, Tesla.",
+    leaders: [{ emoji:"⚡", name:"Elon Musk", co:"SpaceX / Tesla" }, { emoji:"🍎", name:"Steve Jobs", co:"Apple" }, { emoji:"📘", name:"Mark Zuckerberg", co:"Meta" }]
+  },
+  EEEE: {
+    name: "The Disciplined Operator",
+    tagline: "You build the machine that builds the machine.",
+    desc: "Your superpower is systems thinking. You believe in processes, data, and measurement over intuition. Your companies are reliable, scalable and efficient. The risk is underestimating the role of culture and customer emotion in building enduring brands. Historical company: Amazon (operations), Intel, Berkshire Hathaway.",
+    leaders: [{ emoji:"📦", name:"Jeff Bezos", co:"Amazon" }, { emoji:"💾", name:"Andy Grove", co:"Intel" }, { emoji:"💰", name:"Charlie Munger", co:"Berkshire" }]
+  },
+  PPPP: {
+    name: "The People Architect",
+    tagline: "You build the culture that builds the company.",
+    desc: "You believe that people — customers, employees, communities — are the ultimate competitive advantage. Your decisions prioritise trust, empathy and relationships. You are a great builder of loyalty and brand, but sometimes struggle to make the hard calls when relationships are at stake. Historical company: Starbucks, Microsoft (Nadella era), Virgin.",
+    leaders: [{ emoji:"☕", name:"Howard Schultz", co:"Starbucks" }, { emoji:"🪟", name:"Satya Nadella", co:"Microsoft" }, { emoji:"✈️", name:"Richard Branson", co:"Virgin" }]
+  },
+  RRRR: {
+    name: "The Bold Contrarian",
+    tagline: "You bet big, move fast, and accept the consequences.",
+    desc: "Speed and boldness are your dominant instincts. You believe that speed of decision is itself a competitive advantage — that the cost of moving slowly exceeds the cost of being occasionally wrong. Your companies create categories. The risk is burning people and resources on bets that don't pay off. Historical company: SpaceX, early Amazon, SoftBank.",
+    leaders: [{ emoji:"⚡", name:"Elon Musk", co:"SpaceX" }, { emoji:"📦", name:"Jeff Bezos", co:"Amazon early" }, { emoji:"🗾", name:"Masayoshi Son", co:"SoftBank" }]
+  },
+  // Mixed types
+  VEEP: { name: "The Pragmatic Visionary", tagline: "Big picture meets operational discipline.", desc: "You oscillate between disruptive vision and careful execution, with a strong awareness of people dynamics. You build companies that can dream and deliver. Historical parallels: Reed Hastings (Netflix), Alan Mulally (Ford).", leaders: [{emoji:"🎬", name:"Reed Hastings", co:"Netflix"},{emoji:"🚗", name:"Alan Mulally", co:"Ford"}] },
+  PERV: { name: "The Empathetic Risk-Taker", tagline: "You lead with people but move with urgency.", desc: "Your strength is building trust quickly enough to make bold moves that others can't. You create cultures of psychological safety that enable high-risk bets. Historical parallels: Brian Chesky (Airbnb).", leaders: [{emoji:"🏠", name:"Brian Chesky", co:"Airbnb"}] },
+  VERP: { name: "The Strategic Builder", tagline: "Vision-led, execution-grounded, relationship-aware.", desc: "You balance long-range thinking with disciplined delivery, and you know that the people around you determine what gets built. Historical parallels: Bezos, Polman.", leaders: [{emoji:"📦", name:"Jeff Bezos", co:"Amazon"},{emoji:"🌍", name:"Paul Polman", co:"Unilever"}] },
+  REVP: { name: "The Calculated Disruptor", tagline: "Fast, data-driven, but human enough to build loyalty.", desc: "You move quickly but you're not reckless. You trust systems and data but understand that humans — customers, employees — ultimately decide. Historical parallels: Reed Hastings, Andy Grove.", leaders: [{emoji:"🎬", name:"Reed Hastings", co:"Netflix"},{emoji:"💾", name:"Andy Grove", co:"Intel"}] },
+  DEFAULT: { name: "The Integrated Leader", tagline: "You defy simple categorisation — which is precisely the point.", desc: "Your decision-making draws from all four dimensions without being dominated by any single one. This is the rarest and most sophisticated leadership profile — the ability to be a visionary, an operator, a people-person and a risk-taker depending on what the situation demands. Historical parallel: Satya Nadella.", leaders: [{emoji:"🪟", name:"Satya Nadella", co:"Microsoft"},{emoji:"📦", name:"Jeff Bezos", co:"Amazon"}] }
+};
+
+/* ════════════════════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════════════════════ */
+let qIdx = 0;
+let scores = { V: 0, E: 0, P: 0, R: 0 };
+let revealedCards = new Set();
+
+/* ════════════════════════════════════════════════════════════════
+   QUIZ LOGIC
+════════════════════════════════════════════════════════════════ */
+function startQuiz() {
+  showScreen('quiz');
+  renderQ();
+}
+
+function renderQ() {
+  const q = Qs[qIdx];
+  const pct = (qIdx / Qs.length) * 100;
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progLabel').textContent = `${qIdx} / ${Qs.length}`;
+
+  const letters = ['A','B','C','D'];
+  const optsHTML = q.opts.map((o, i) => `
+    <button class="opt-card" onclick="chooseOpt(${i})">
+      <div class="opt-letter">${letters[i]}</div>
+      <div class="opt-text">${o.text}</div>
+    </button>
+  `).join('');
+
+  document.getElementById('quiz').innerHTML = `
+    <div class="q-header">
+      <div class="q-meta">
+        <span class="q-num">Q${q.num} / ${Qs.length}</span>
+        <span class="q-theme">${q.theme}</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="q-context">${q.context}</div>
+    </div>
+    <div class="options-grid">${optsHTML}</div>
+    <button class="next-btn hidden" id="nextBtn" onclick="nextQ()">
+      ${qIdx + 1 >= Qs.length ? 'See your leadership profile →' : 'Next dilemma →'}
+    </button>
+  `;
+}
+
+function chooseOpt(chosen) {
+  const q = Qs[qIdx];
+  scores[q.opts[chosen].dim]++;
+
+  // Replace option grid with flip cards
+  const letters = ['A','B','C','D'];
+  const tags = { win:'tag-win', loss:'tag-loss', mixed:'tag-mixed' };
+  const tagLabels = { win:'✓ Worked', loss:'✗ Failed', mixed:'~ Mixed' };
+
+  const cardsHTML = q.opts.map((o, i) => `
+    <div class="flip-wrap ${i === chosen ? 'chosen' : 'unchosen'}" id="flipWrap${i}" onclick="revealCard(${i})">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <div class="opt-letter">${letters[i]}</div>
+          <div class="opt-text">${o.text}</div>
+          <div style="margin-top:auto;padding-top:10px;font-size:11px;color:var(--dim);font-style:italic">
+            ${i === chosen ? '← Your choice · tap to reveal story' : 'Tap to reveal'}
+          </div>
+        </div>
+        <div class="flip-back">
+          <div class="flip-img-placeholder">${o.emoji}</div>
+          <div class="flip-info">
+            <div>
+              <div class="flip-person">${o.person}</div>
+              <div class="flip-company">${o.company}</div>
+              <div class="flip-story">${o.story}</div>
+            </div>
+            <div>
+              <span class="flip-outcome-tag ${tags[o.outcome]}">${tagLabels[o.outcome]}</span>
+              <div class="flip-story" style="margin-top:4px">${o.outcomeNote}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Auto-reveal chosen card
+  document.getElementById('quiz').innerHTML = `
+    <div class="q-header">
+      <div class="q-meta">
+        <span class="q-num">Q${q.num} / ${Qs.length}</span>
+        <span class="q-theme">${q.theme}</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+    </div>
+    <p class="reveal-hint">Tap any card to reveal how a real leader handled this moment</p>
+    <div class="flip-grid">${cardsHTML}</div>
+    <button class="next-btn" id="nextBtn" onclick="nextQ()">
+      ${qIdx + 1 >= Qs.length ? 'See your leadership profile →' : 'Next dilemma →'}
+    </button>
+  `;
+
+  // Auto-flip chosen
+  setTimeout(() => revealCard(chosen), 300);
+}
+
+function revealCard(i) {
+  const wrap = document.getElementById('flipWrap' + i);
+  if (wrap) wrap.classList.add('revealed');
+}
+
+function nextQ() {
+  qIdx++;
+  if (qIdx >= Qs.length) {
+    showResult();
+  } else {
+    renderQ();
+    window.scrollTo(0, 0);
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   RESULT
+════════════════════════════════════════════════════════════════ */
+function showResult() {
+  document.getElementById('progFill').style.width = '100%';
+  document.getElementById('progLabel').textContent = `${Qs.length} / ${Qs.length}`;
+
+  // Find dominant archetype
+  const total = Qs.length;
+  const dims = ['V','E','P','R'];
+  const sorted = dims.sort((a,b) => scores[b] - scores[a]);
+  const top = sorted[0];
+  const second = sorted[1];
+
+  // Find archetype
+  let archetype;
+  const key4 = sorted.join('');
+  if (scores[top] >= total * 0.5) {
+    archetype = ARCHETYPES[key4.slice(0,4)] || ARCHETYPES[top.repeat(4)] || ARCHETYPES.DEFAULT;
+  } else if (scores[top] >= total * 0.35) {
+    archetype = ARCHETYPES[top + second + 'EV'] || ARCHETYPES.DEFAULT;
+  } else {
+    archetype = ARCHETYPES.DEFAULT;
+  }
+
+  const dimColors = { V: '#C9A84C', E: '#1A7A6A', P: '#5D3D9B', R: '#8B2020' };
+  const dimNames = { V: 'Vision', E: 'Execution', P: 'People', R: 'Risk' };
+
+  const barsHTML = dims.map(d => `
+    <div class="dim-bar-row">
+      <div class="dim-bar-label">${dimNames[d]}</div>
+      <div class="dim-bar-track">
+        <div class="dim-bar-fill" style="width:0%;background:${dimColors[d]}" data-pct="${Math.round(scores[d]/total*100)}"></div>
+      </div>
+      <div class="dim-bar-val">${scores[d]}</div>
+    </div>
+  `).join('');
+
+  const leadersHTML = archetype.leaders.map(l => `
+    <div class="leader-chip">
+      <span class="leader-chip-emoji">${l.emoji}</span>
+      <div>
+        <div class="leader-chip-name">${l.name}</div>
+        <div class="leader-chip-co">${l.co}</div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('result').innerHTML = `
+    <div class="result-eyebrow">Your Leadership Profile</div>
+    <h2 class="result-archetype">${archetype.name}</h2>
+    <p class="result-tagline">${archetype.tagline}</p>
+
+    <div class="dim-bars">${barsHTML}</div>
+
+    <div class="leaders-title">You share a decision-making style with</div>
+    <div class="leaders-row">${leadersHTML}</div>
+
+    <div class="profile-desc">${archetype.desc}</div>
+
+    <button class="restart-btn" onclick="restart()">Take it again →</button>
+  `;
+
+  showScreen('result');
+
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.dim-bar-fill').forEach(bar => {
+      bar.style.width = bar.dataset.pct + '%';
+    });
+  }, 200);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   UTILS
+════════════════════════════════════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function restart() {
+  qIdx = 0;
+  scores = { V: 0, E: 0, P: 0, R: 0 };
+  revealedCards = new Set();
+  document.getElementById('progFill').style.width = '0%';
+  document.getElementById('progLabel').textContent = '0 / 20';
+  showScreen('intro');
+}
+</script>
+</body>
+</html>
